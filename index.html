@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>弯曲最大应变 & 应力计算器</title>
 <style>
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -17,7 +18,7 @@
     border-radius: 8px;
     padding: 20px;
     width: 100%;
-    max-width: 420px;
+    max-width: 440px;
     background: #ffffff;
     box-shadow: 0 2px 6px rgba(0,0,0,0.05);
   }
@@ -39,15 +40,76 @@
     color: #475569;
   }
   .form-group input, .form-group select {
-    width: 165px;
+    width: 185px;
     padding: 6px 8px;
     border: 1px solid #cbd5e1;
     border-radius: 4px;
     font-size: 14px;
     box-sizing: border-box;
+    color: #1e293b;
+  }
+  /* 统一输入框数字与公式区、结果区的数学字体 */
+  .form-group input,
+  .math,
+  .result-box strong,
+  .percent {
+    font-family: "Times New Roman", Times, "Cambria Math", serif;
+  }
+  .form-group input {
+    font-size: 15px;
+  }
+  .math {
+    font-size: 1.08em;
+  }
+  .math var {
+    font-style: italic;
+  }
+  .math sub, .math sup {
+    font-size: 0.75em;
+    font-style: normal;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    font-size: 0.92em;
+  }
+  .frac-num {
+    border-bottom: 1px solid currentColor;
+    padding: 0 4px 2px 4px;
+    line-height: 1.1;
+  }
+  .frac-den {
+    padding: 2px 4px 0 4px;
+    line-height: 1.1;
+  }
+  .formula-box {
+    margin-top: 14px;
+    padding: 12px;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 6px;
+    color: #1e3a8a;
+  }
+  .formula-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: #2563eb;
+  }
+  .formula-content {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    font-size: 15px;
+    padding: 4px 0;
   }
   .result-box {
-    margin-top: 16px;
+    margin-top: 14px;
     padding: 12px;
     background: #f8fafc;
     border-radius: 6px;
@@ -66,11 +128,12 @@
     border-bottom: none;
   }
   .result-box strong {
-    font-size: 18px;
+    font-size: 20px;
     color: #2563eb;
+    letter-spacing: 0.3px;
   }
   .percent {
-    font-size: 13px;
+    font-size: 14px;
     color: #64748b;
     margin-top: 4px;
   }
@@ -79,14 +142,14 @@
 <body>
 
 <div class="calc-card">
-  <h3>弯曲最大应变 & 应力计算器</h3>
+  <h3>弯曲最大应变 &amp; 应力计算器</h3>
   
   <div class="form-group">
     <label>已知条件：</label>
     <select id="inputType" onchange="toggleInputs()">
-      <option value="both" selected>同时已知挠度 f 和载荷 F</option>
-      <option value="deflection">仅已知跨中挠度 f</option>
-      <option value="load">仅已知施加载荷 F</option>
+      <option value="both" selected>同时已知挠度 𝑓 和载荷 𝐹</option>
+      <option value="deflection">仅已知跨中挠度 𝑓</option>
+      <option value="load">仅已知施加载荷 𝐹</option>
     </select>
   </div>
 
@@ -94,59 +157,110 @@
     <label>加载方式：</label>
     <select id="mode" onchange="calculate()">
       <option value="3pt">三点弯曲</option>
-      <option value="4pt_3">四点弯曲 (L/3 跨距)</option>
-      <option value="4pt_4">四点弯曲 (L/4 跨距)</option>
+      <option value="4pt_3">四点弯曲 (𝐿/3 跨距)</option>
+      <option value="4pt_4">四点弯曲 (𝐿/4 跨距)</option>
     </select>
   </div>
 
   <div class="form-group">
-    <label>支撑跨度 L (mm)：</label>
+    <label>支撑跨度 <span class="math"><var>L</var> (mm)</span>：</label>
     <input type="number" id="span" value="64" step="any" oninput="calculate()">
   </div>
 
   <div class="form-group" id="group-width">
-    <label>试样宽度 b (mm)：</label>
+    <label>试样宽度 <span class="math"><var>b</var> (mm)</span>：</label>
     <input type="number" id="width" value="10" step="any" oninput="calculate()">
   </div>
 
   <div class="form-group">
-    <label>试样厚度 d (mm)：</label>
+    <label>试样厚度 <span class="math"><var>d</var> (mm)</span>：</label>
     <input type="number" id="thickness" value="4" step="any" oninput="calculate()">
   </div>
 
   <div class="form-group" id="group-deflection">
-    <label>跨中挠度 f (mm)：</label>
+    <label>跨中挠度 <span class="math"><var>f</var> (mm)</span>：</label>
     <input type="number" id="deflection" value="2" step="any" oninput="calculate()">
   </div>
 
   <div class="form-group" id="group-force">
-    <label>施加载荷 F (N)：</label>
+    <label>施加载荷 <span class="math"><var>F</var> (N)</span>：</label>
     <input type="number" id="force" value="100" step="any" oninput="calculate()">
   </div>
 
   <div class="form-group" id="group-modulus" style="display:none;">
-    <label>弯曲模量 E (MPa)：</label>
+    <label>弯曲模量 <span class="math"><var>E</var> (MPa)</span>：</label>
     <input type="number" id="modulus" value="2500" step="any" oninput="calculate()">
+  </div>
+
+  <div class="formula-box">
+    <div class="formula-title" id="formula-title">当前工况公式：</div>
+    <div class="formula-content math" id="formula-content"></div>
   </div>
 
   <div class="result-box">
     <div class="result-item">
-      <span>最大弯曲应变 ε<sub>max</sub>：</span>
-      <strong id="result-strain">0.00000</strong> <span>(mm/mm)</span>
+      <span>最大弯曲应变 <span class="math"><var>ε</var><sub>max</sub></span>：</span>
+      <strong id="result-strain">0.00000</strong> <span class="math">(mm/mm)</span>
       <div class="percent" id="percent-result">0.000 %</div>
     </div>
     <div class="result-item">
-      <span>最大弯曲应力 σ<sub>max</sub>：</span>
-      <strong id="result-stress" style="color: #059669;">0.00</strong> <span>MPa</span>
+      <span>最大弯曲应力 <span class="math"><var>σ</var><sub>max</sub></span>：</span>
+      <strong id="result-stress" style="color: #059669;">0.00</strong> <span class="math">MPa</span>
     </div>
     <div class="result-item" id="modulus-result-box">
-      <span>表观弯曲模量 E (σ/ε)：</span>
-      <strong id="result-modulus" style="color: #7c3aed;">0.00</strong> <span>MPa</span>
+      <span>表观弯曲模量 <span class="math"><var>E</var> (<var>σ</var>/<var>ε</var>)</span>：</span>
+      <strong id="result-modulus" style="color: #7c3aed;">0.00</strong> <span class="math">MPa</span>
     </div>
   </div>
-</div>
+</div><script>
+function frac(num, den) {
+  return `<span class="frac"><span class="frac-num">${num}</span><span class="frac-den">${den}</span></span>`;
+}
 
-<script>
+function updateFormulaDisplay() {
+  const type = document.getElementById('inputType').value;
+  const mode = document.getElementById('mode').value;
+  const formulaEl = document.getElementById('formula-content');
+  const titleEl = document.getElementById('formula-title');
+
+  let modeName = '三点弯曲';
+  let strainExpr = frac('6<var>df</var>', '<var>L</var><sup>2</sup>');
+  let stressExpr = frac('3<var>FL</var>', '2<var>bd</var><sup>2</sup>');
+
+  if (mode === '4pt_3') {
+    modeName = '四点弯曲 (<span class="math"><var>L</var>/3</span> 跨距)';
+    strainExpr = frac('4.70<var>df</var>', '<var>L</var><sup>2</sup>');
+    stressExpr = frac('<var>FL</var>', '<var>bd</var><sup>2</sup>');
+  } else if (mode === '4pt_4') {
+    modeName = '四点弯曲 (<span class="math"><var>L</var>/4</span> 跨距)';
+    strainExpr = frac('4.36<var>df</var>', '<var>L</var><sup>2</sup>');
+    stressExpr = frac('3<var>FL</var>', '4<var>bd</var><sup>2</sup>');
+  }
+
+  titleEl.innerHTML = `当前工况公式 — ${modeName}：`;
+
+  let html = '';
+  if (type === 'both') {
+    html = `
+      <span><var>ε</var><sub>max</sub> = ${strainExpr}</span>
+      <span><var>σ</var><sub>max</sub> = ${stressExpr}</span>
+      <span><var>E</var> = ${frac('<var>σ</var><sub>max</sub>', '<var>ε</var><sub>max</sub>')}</span>
+    `;
+  } else if (type === 'deflection') {
+    html = `
+      <span><var>ε</var><sub>max</sub> = ${strainExpr}</span>
+      <span><var>σ</var><sub>max</sub> = <var>ε</var><sub>max</sub> · <var>E</var></span>
+    `;
+  } else {
+    html = `
+      <span><var>σ</var><sub>max</sub> = ${stressExpr}</span>
+      <span><var>ε</var><sub>max</sub> = ${frac('<var>σ</var><sub>max</sub>', '<var>E</var>')}</span>
+    `;
+  }
+
+  formulaEl.innerHTML = html;
+}
+
 function toggleInputs() {
   const type = document.getElementById('inputType').value;
   
@@ -160,6 +274,8 @@ function toggleInputs() {
 }
 
 function calculate() {
+  updateFormulaDisplay();
+
   const type = document.getElementById('inputType').value;
   const mode = document.getElementById('mode').value;
   const L = parseFloat(document.getElementById('span').value);
