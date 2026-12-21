@@ -1,6 +1,6 @@
 # Flexural Stress & Strain Calculator (`bending-calc`)
 
-[English](#english) | [中文](#中文)
+[English](#english) | [中文](#中文) |  **[Live Demo](https://lvwan-w.github.io/bending-calc/)**
 
 ---
 
